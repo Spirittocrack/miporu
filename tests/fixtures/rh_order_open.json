@@ -1,0 +1,20 @@
+{
+  "symbol": "BTC-USD",
+  "client_order_id": "9c8ecd0f-6842-5d7c-a156-fb5db925cc6d",
+  "side": "buy",
+  "type": "limit",
+  "id": "6a8738ba-836d-4afd-abd8-483d7e4d01c9",
+  "account_number": "AB1234567890",
+  "state": "open",
+  "filled_asset_quantity": "0.000000000000000000",
+  "executions": [],
+  "average_price": null,
+  "created_at": "2026-08-20T13:26:18.409035-04:00",
+  "updated_at": "2026-08-20T13:26:18.858613-04:00",
+  "fee_charged": 0.0,
+  "estimated_fee_remaining": 0.034535141,
+  "limit_order_config": {
+    "asset_quantity": "0.000100000000000000",
+    "limit_price": "36352.780000000000000000"
+  }
+}

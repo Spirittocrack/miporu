@@ -1,0 +1,98 @@
+{
+  "allowlist": [
+    "BTC"
+  ],
+  "auto_trade": {
+    "enabled": false,
+    "interval_sec": 900,
+    "mode": "paper"
+  },
+  "broker": {
+    "data_feed": "iex",
+    "endpoint": "paper",
+    "name": "coinbase"
+  },
+  "caps": {
+    "max_exposure_usd": "1000",
+    "max_per_asset_pct": "0.5",
+    "max_per_day_usd": "300",
+    "max_per_order_usd": "100"
+  },
+  "dca": {
+    "budget_usd": "0",
+    "cadence_days": 7
+  },
+  "execution": {
+    "max_entry_spread_pct": "0.005"
+  },
+  "fees": {
+    "maker_pct": "0.006",
+    "taker_pct": "0.012"
+  },
+  "logging": {
+    "file": "logs/keel.log",
+    "file_count": 5,
+    "max_file_mb": 25,
+    "verbose": false
+  },
+  "market_data": {
+    "granularities": [],
+    "history_days": 365
+  },
+  "money_mgmt": {
+    "acceleration_pct": "0.05",
+    "max_consecutive_losses": 0,
+    "max_total_dd_pct": "0.2",
+    "max_weekly_dd_pct": "0.08",
+    "profit_trigger_pct": "0.1",
+    "streak_cooloff_days": 0
+  },
+  "notifications": {
+    "events": [],
+    "format": "plain"
+  },
+  "paper": {
+    "monthly_contribution_usd": "0",
+    "starting_equity_usd": "0"
+  },
+  "promotion": {
+    "min_expectancy": "0",
+    "min_rr": "1.5",
+    "min_trades": 100,
+    "min_win_rate": "0.55"
+  },
+  "proposals_dir": "~/keel/proposals",
+  "quote_currency": "USD",
+  "research": {
+    "pbo_max": "0.05",
+    "slope_floor": "-0.5"
+  },
+  "risk_pct": "0.01",
+  "settlement_currencies": [
+    "USD",
+    "USDC"
+  ],
+  "subscription": {
+    "assumed_free_volume_usd": "500",
+    "pacing": "opportunistic",
+    "unsubscribed_allowance_usd": "0"
+  },
+  "target_weights": {},
+  "tiers": [
+    {
+      "free_volume_usd": "500",
+      "name": "Basic",
+      "subscription_usd_month": "4.99"
+    },
+    {
+      "free_volume_usd": "10000",
+      "name": "Preferred",
+      "subscription_usd_month": "29.99"
+    },
+    {
+      "free_volume_usd": null,
+      "name": "Premium",
+      "subscription_usd_month": "299.99"
+    }
+  ]
+}

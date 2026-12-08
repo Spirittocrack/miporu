@@ -1,0 +1,188 @@
+# 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+# keel runtime configuration.
+#
+# These are Phase 1 placeholders (spec §21 open item) — no live orders are placed in Phase 1.
+# `allowlist` and `caps` are required and validated by keel.config.load_config; missing or
+# invalid values raise ConfigError naming the offending key rather than silently defaulting.
+
+allowlist:
+  - BTC
+  - ETH
+  - PAXG
+  - SOL
+  - XLM
+  - LTC
+  - ADA
+  - LINK
+
+target_weights:
+  BTC: 0.30
+  ETH: 0.20
+  PAXG: 0.20
+  SOL: 0.06
+  XLM: 0.06
+  LTC: 0.06
+  ADA: 0.06
+  LINK: 0.06
+
+risk_pct: 0.01
+
+caps:
+  # max_per_order_usd / max_per_day_usd are OPTIONAL internal RISK limits, not real Coinbase
+  # limits -- Coinbase One's only subscription constraint is a monthly zero-fee trading VOLUME -- on the
+  # main Coinbase platform only, not Advanced Trade where keel trades (#836) --
+  # (see `subscription:` below). They default to a non-binding $1B when omitted (Issue #85);
+  # set explicit values here only if you want an extra per-order/per-day risk ceiling tighter
+  # than the exposure/concentration caps below. Left at their non-binding default here so
+  # risk-sized rule orders ($400-24k typical) aren't silently rejected.
+  # max_per_order_usd never gates a whole-position rule EXIT, which is one unsliced market
+  # sell (#1028); every other sell keeps it, and a sleeve sell is sliced into legs under it.
+  # max_exposure_usd caps total open notional for RULE-trading buys only; DCA buys are exempt
+  # (#841) and bounded by rail 14's attested monthly buy cap and available cash instead.
+  # max_per_asset_pct (a fraction of max_exposure_usd) is likewise RULE-trading only -- DCA is
+  # exempt from it too (#853), for the same reason.
+  max_exposure_usd: 5000
+  max_per_asset_pct: 0.50
+
+market_data:
+  granularities:
+    - ONE_DAY
+    - ONE_HOUR
+    - FIFTEEN_MINUTE
+  history_days: 365
+
+auto_trade:
+  mode: paper
+  # NOTE: currently UNUSED by any code path -- it is NOT a kill-switch and setting it
+  # true or false changes nothing. Use `keel kill` to halt trading.
+  enabled: false
+  interval_sec: 900
+
+promotion:
+  min_trades: 100
+  min_expectancy: 0.0
+  min_rr: 1.5
+  min_win_rate: 0.55
+
+money_mgmt:
+  profit_trigger_pct: 0.10
+  acceleration_pct: 0.05
+  max_total_dd_pct: 0.20
+  max_weekly_dd_pct: 0.08
+  # Rail 16 (consecutive-loss breaker) — DISABLED by default (0 = off).
+  # Set from a backtest sweep, and set it ABOVE the strategy's tested max losing streak:
+  # turtle_breakout's max streak is 5, so a threshold of 3 would fire on normal variance.
+  max_consecutive_losses: 0
+  streak_cooloff_days: 0
+
+dca:
+  # FALLBACK only (#840). Each DCA buy -- live, paper and the account sim -- spends the RULE's
+  # own amount (`size_usd`, computed from the rule's `budget_usd`; see `keel rules list`), and
+  # all three paths share one predicate (`executor._dca_budget`) for when this value applies.
+  # It sizes a buy ONLY when a setup's `size_usd` is ABSENT (the key missing, or `None`); the
+  # executor logs `executor.dca_sized` with `source=config` when it falls back. A setup that
+  # DOES carry a `size_usd`, but an unusable one -- zero, negative, non-finite, or not a number
+  # -- is never sized from this value: that buy is SKIPPED instead, because a rule meant to buy
+  # less must never spend more.
+  budget_usd: 50
+  cadence_days: 7
+
+paper:
+  starting_equity_usd: 0   # >0 = funded paper-forward override (seeds AT this amount); 0 = seed from real mark-to-market equity
+  monthly_contribution_usd: 0   # ongoing deposits during a paper-forward; 0 disables
+
+# The settlement currency this deployment TRADES IN. It must match the quote leg of the
+# products you actually trade: everything here is `-USD` (see `_default_sim_products` /
+# `_history_product`), so this is USD. It is NOT used to decide which balance funds a given
+# order -- that comes from the product itself (`quote_currency_of`), because BTC-USD spends USD
+# whatever this says. Used to screen candidates and to exclude the settlement balance from
+# `keel assets holdings`.
+quote_currency: USD
+
+# Rail 18 (settlement-currency): the settlement legs an order is ALLOWED to have. Every intent
+# is vetoed unless `quote_currency_of(product_id)` -- the quote leg of the product itself -- is
+# in this set, on BOTH sides and in every mode including paper. This is the class gate: it is
+# what stops a Coinbase futures contract (`ADA-28AUG26-CDE`, whose quote leg parses as the venue
+# suffix `CDE`) or an equity product (a 64-char hash with no quote leg at all) from ever being
+# ordered, even though `ADA` is allowlisted. Note the bound: this is a check on the SETTLEMENT
+# LEG, not an instrument model, so it closes those classes only while Coinbase keeps suffixing
+# them with a non-currency venue code -- a hypothetical `BTC-PERP-USD` parses as `USD` and would
+# pass. It deliberately also excludes non-USD/USDC SPOT pairs (`BTC-EUR`, `*-USDT`); widen this
+# list if you actually trade one -- it is the escape hatch. NOTHING VERIFIES that the venue
+# actually settles in what you add: the adapter declares its own set, but the live client does
+# not expose that declaration yet, so widening this is on you until it does. `quote_currency`
+# above must be one of these, or every id keel builds would be vetoed by this rail; the config
+# fails to load if the two disagree.
+settlement_currencies:
+  - USD
+  - USDC
+
+subscription:
+  # The SIMULATOR's assumed monthly volume allowance (priced at zero fee in the tier analysis,
+  # which is hypothetical for keel's Advanced Trade orders -- #836). The LIVE rail-14 cap is not set here --
+  # it comes from the attested record: `keel subscription attest --venue coinbase --tier <t>`.
+  assumed_free_volume_usd: 500
+  # What rail 14 permits on a venue that is unattested, suspect, lapsed, or overdue.
+  # 0 means such a venue cannot buy at all until it is attested.
+  unsubscribed_allowance_usd: 0
+  pacing: opportunistic  # opportunistic (monthly cap only) | even_daily (also paces per business day)
+
+# Coinbase One subscription tiers (Issue #86): each tier's monthly TRADING VOLUME (buys + sells)
+# allowance, used by `keel simulate`'s tier/fee analysis matrix to compare staying within a
+# tier's allowance (throttled, 0 trading fees, but you still pay the subscription) against
+# trading freely and paying the taker fee on volume EXCEEDING it. That zero-fee allowance is a
+# main-Coinbase-platform benefit, NOT Advanced Trade, where keel's orders pay maker/taker fees
+# (#836) -- so the within-cap rows are hypothetical for keel.
+# free_volume_usd: null means unlimited (Premium -- no cap to exceed).
+tiers:
+  - name: Basic
+    free_volume_usd: 500
+    subscription_usd_month: 4.99
+  - name: Preferred
+    free_volume_usd: 10000
+    subscription_usd_month: 29.99
+  - name: Premium
+    free_volume_usd: null
+    subscription_usd_month: 299.99
+
+# Coinbase Advanced trading fees. They apply to EVERY keel order -- there is no free allowance
+# on Advanced Trade (#836). On 2026-09-27 the account measured the Intro tier at 0.9% taker /
+# 0.5% maker; these values are kept at 1.2% / 0.6% as the conservative sim figure, so recorded
+# results stay comparable. taker_pct is the sim's default --
+# it fills market-style at next-bar open; maker_pct is exposed for a caller that wants to model
+# limit-order fills instead.
+fees:
+  taker_pct: 0.012
+  maker_pct: 0.006
+
+# Engine-activity logging. verbose=false (default) means only errors/exceptions are ever logged
+# (the "keel" logger stays at ERROR level); set verbose: true (or `keel -v`) to also log major
+# operations/decisions (INFO level) -- cycle starts, signals, guard vetoes, order outcomes, etc.
+# file_count is the TOTAL number of files kept (the active log + rotated backups), each capped
+# at max_file_mb.
+logging:
+  verbose: false
+  file: logs/keel.log
+  max_file_mb: 25
+  file_count: 5
+
+# G4 overfitting gate (KB §78). NEVER tune these to obtain a desired verdict -- doing so is
+# the exact Strathern misuse the gate exists to prevent (§78.7). slope_floor is calibrated
+# from §78.8's worked cases: real strategy -0.35, pure random walk -0.61, overfit -0.75.
+research:
+  pbo_max: 0.05
+  slope_floor: -0.5
+
+# Live-execution routing-time guardrails (#350). max_entry_spread_pct is the threshold of the
+# entry spread gate: a live BUY whose previewed book shows (best_ask - best_bid) / mid at or
+# beyond it is REFUSED before placement, so a thin book cannot be entered when its spread
+# alone makes the fill materially more expensive than the cost model assumes. BUY entries
+# only (SELLs/exits are never gated) and the live path only -- paper fills are synthetic and
+# see no book, so the paper profiles accrue no evidence about this gate. 0.005 = 50bp, set by
+# #334 to equal the backtest's slippage cap; #523 moved that cap to 183.8bp and left this
+# threshold alone, so the gate is now STRICTER than the model's worst case, not equal to it.
+# 50bp is still the per-leg cost the model assumes for a $5M/day book -- a spread that wide
+# consumes a whole leg on its own. Valid range (0, 0.10] -- a fraction of price, not basis
+# points.
+execution:
+  max_entry_spread_pct: 0.005

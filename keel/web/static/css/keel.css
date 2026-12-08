@@ -1,0 +1,1068 @@
+/* keel's client stylesheet (#536).
+ *
+ * Served exactly as authored: no preprocessor, no autoprefixer, no minifier. The file a reader
+ * opens in devtools is this file, byte for byte, which is the same property the JavaScript is
+ * held to and for the same reason (§4 of the design spec's Philosophy).
+ *
+ * ── THE PALETTE IS A COPY OF keeltrading.com'S, AND A TEST PINS THE TWO LITERALS ───────────────
+ *
+ * Every `--token: #hex` below that has a counterpart in keeltrading.com's
+ * `src/styles/global.css` is byte-identical to it (#593): the app and its public face are one
+ * product, and a reader who meets the site and then opens this console meets the same warm
+ * paper and the same teal, not a second identity. That file lives in a SIBLING repository CI
+ * cannot read, so no test can compare the copy against its source the way the old render.py pin
+ * compared two files in this one. What stands in its place:
+ * `tests/web/test_client_assets.py::test_the_palette_wears_keeltrading_coms_identity` pins the
+ * literals that carry the identity -- `--accent`, `--bg` and `--link`, in both themes -- and
+ * names the site file as the upstream, and `tests/web/test_palette_contrast.py` still measures
+ * every pair's WCAG ratio straight off this file. (Until #540 the copy was of `render.py`'s
+ * `_STYLE`, held identical by a test that died with it, exactly as its own docstring said it
+ * would.)
+ *
+ * ── THE STATE TOKENS HAVE NO SITE COUNTERPART, AND EACH RETUNE IS DOCUMENTED ───────────────────
+ *
+ * The site has no warn, bad or good: it is a brochure, not a console. Those three, and
+ * `--control-line`, keep #532's semantics untouched -- warn is a real difference where nothing
+ * is broken, bad is loss, good is gain -- and are re-tuned onto the site's warmer paper and
+ * lighter ink, each choice documented beside its declaration. The constraint that shaped the
+ * light set: the site's ink (#1d2833) is LIGHTER than the near-black it replaces, which narrows
+ * the band a light signal colour can occupy (AAA against the paper, 1.7:1 away from body ink,
+ * 0.025 luminance away from each other) to 0.0207 -- too narrow for good and bad BOTH. `--bad`
+ * is the one that gives: it drops the AAA grade it has held since #532 (it is AA at 5.87:1, and
+ * further from `--fg` than it has ever been), because the alternative was shrinking the
+ * good/bad separation back toward the collision #532 exists to fix. The trade is recorded in
+ * `_GRADE_FLOOR`, not made quietly.
+ *
+ * ── THE STATE CLASSES ARE #532'S, NOT A SECOND CONVENTION ─────────────────────────────────────
+ *
+ * `.good` / `.warn` / `.bad` / `.muted` are spelled exactly as they have been since #532, so
+ * the judgement a state carries and the class that carries it have never drifted. The API's
+ * `state` vocabulary has five words to these four classes; `js/render.js`'s `STATE_CLASS` table
+ * holds that mapping and explains it.
+ */
+
+:root {
+  /* keeltrading.com global.css, light `:root` -- byte-identical copies (#593). */
+  --bg: #f8f7f3;      /* site --bg: the warm paper */
+  --fg: #1d2833;      /* site --ink */
+  --muted: #4b5b69;   /* site --muted */
+  --line: #d9d4c8;    /* site --border: decorative only, exempt from 1.4.11 (see --control-line) */
+  --card: #fffefb;    /* site --surface */
+  --accent: #0c5d52;  /* site --accent: the teal */
+  --link: #0c5d52;    /* site --link: light links ARE the accent teal on the site; declared apart
+                         so dark can differ below, as it does there */
+
+  /* The app's semantic tokens, on the site's paper -- no site counterpart, each retuned (#593). */
+  --warn: #7a5c15;
+  --bad: #a63e26;
+  --good: #1c5c47;
+  --control-line: #84817c;
+}
+:root:not([data-theme="light"]) { color-scheme: light dark; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    /* keeltrading.com global.css, dark `@media` block -- byte-identical copies (#593). */
+    --bg: #0f171d; --fg: #e9e7e0; --muted: #a4b4be; --line: #2b3a44;
+    --card: #162128; --accent: #57c5af; --link: #6fd0bb;
+
+    /* The app's semantic tokens, on the site's slate -- no site counterpart (#593). */
+    --warn: #d4af37; --bad: #e07a6a; --good: #7cd69f;
+    --control-line: #606f7a;
+  }
+}
+
+/* ── a PINNED dark, beside the OS-preferred one (#597) ─────────────────────────────────────
+ *
+ * The block above answers "the OS prefers dark and the reader has not pinned anything" --
+ * `:not([data-theme="light"])` is what keeps that honest. It cannot answer "the reader CHOSE
+ * dark while the machine stays light", which is what the header's toggle writes, so the same
+ * palette is stated a second time against the plain attribute. This is keeltrading.com's own
+ * device (its global.css carries the same two blocks, with a comment that "the duplication
+ * below keeps both paths in plain CSS"), and `tests/web/test_palette_contrast.py::
+ * test_a_pinned_dark_choice_paints_dark_on_a_light_machine` holds the two statements EQUAL --
+ * because a value that drifts between them is not a second colour, it is one page able to
+ * render two different darks depending on how the reader arrived at dark.
+ *
+ * `color-scheme` so the browser's own widgets (scrollbars, form controls, `<details>`
+ * markers) follow the pinned choice too; the unpinned case inherits `light dark` from the rule
+ * above, and a pinned light needs only the widgets, not the tokens -- light is the `:root`
+ * default. `js/theme.js` sets the attribute before first paint; `main.js` flips it.
+ */
+:root[data-theme="dark"] {
+  --bg: #0f171d; --fg: #e9e7e0; --muted: #a4b4be; --line: #2b3a44;
+  --card: #162128; --accent: #57c5af; --link: #6fd0bb;
+  --warn: #d4af37; --bad: #e07a6a; --good: #7cd69f;
+  --control-line: #606f7a;
+  color-scheme: dark;
+}
+:root[data-theme="light"] { color-scheme: light; }
+
+/* ── the semantic retunes, one note each (#593) ────────────────────────────────────────────────
+ *
+ * LIGHT `--warn: #7a5c15` is the site's own `--gold-4`. The site's gold set is its warm-ink
+ * family, and gold-4 is the member whose luminance (0.1185) sits closest to the amber this
+ * token already wore (#8a5a00, 0.1272): same hue, same job, now the site's literal rather than
+ * a near neighbour of it. AA on both surfaces (5.81:1 / 6.18:1).
+ *
+ * LIGHT `--bad: #a63e26` is the old brick (#7b2915) lightened within its hue. The old value
+ * cleared every floor against the OLD near-black ink; against the site's lighter #1d2833 it sat
+ * at 1.55:1 from body text, under the 1.7:1 floor `test_signal_tokens_stay_distinguishable_
+ * from_fg` pins. Lightening buys distance from `--fg` (2.38:1) and from `--good` (luminance
+ * delta 0.0334, over the 0.025 floor with room) at the cost of one grade -- AA at 5.87:1, the
+ * one entry `_GRADE_FLOOR` lowers, with the reason stated there.
+ *
+ * LIGHT `--good: #1c5c47` is the old green (#1f5f4f) darkened a step and leaned away from blue,
+ * because the site's accent is a teal and a gain that read as a second brand teal would repeat
+ * the link-versus-gain confusion #532 split these tokens to end. AAA on both surfaces (7.33:1 /
+ * 7.79:1), 1.90:1 from `--fg`.
+ *
+ * LIGHT `--control-line: #84817c` is KEPT: a warm neutral that already sits between the site's
+ * border and its muted ink in lightness, and clears the 3:1 boundary minimum against the new
+ * paper at 3.62:1.
+ *
+ * DARK `--warn: #d4af37` is the site's dark `--gold-3`. The closer sibling of the light choice
+ * -- dark `--gold-1` (#c9a43a) -- lands at 6.91:1 on `--card`, a hair under this palette's AAA
+ * working standard; gold-3 is the same ink one step lighter and clears it (8.60:1 / 7.79:1).
+ *
+ * DARK `--bad: #e07a6a` is KEPT: it clears every dark floor against the site's slate exactly as
+ * it cleared them against the old warm black (AA 6.17:1 / 5.58:1, 2.37:1 from `--fg`, 0.2407
+ * luminance from `--good`).
+ *
+ * DARK `--good: #7cd69f` is the old mint (#83d3b2) leaned green at the same luminance (0.5488
+ * against 0.5463), for the same reason as the light retune: the site's dark accent (#57c5af)
+ * is a mint teal, and gain must not render as a second link colour. AAA on both surfaces
+ * (10.32:1 / 9.34:1), 1.42:1 from `--fg` -- over the 1.4:1 dark floor, as its predecessor was.
+ *
+ * DARK `--control-line: #606f7a` is the site's dark border (`#2b3a44`) at the lightness the
+ * 3:1 boundary minimum demands: the site's own border is 1.54:1 against its dark bg -- fine
+ * for the decorative rules it draws, not fine for the only cue marking where an input is. The
+ * hue moves from the old warm gray to the site's slate because the page under it did.
+ */
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.55 ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ── focus ────────────────────────────────────────────────────────────────────────────────────
+ *
+ * One rule, applied to everything focusable, rather than per-component focus styling. `:focus-
+ * visible` rather than `:focus` so a mouse click does not paint a ring, while every keyboard
+ * path does -- which is the acceptance criterion ("focus is visible throughout"), and it is a
+ * criterion a per-component approach fails by omission the first time a component is added
+ * without one.
+ *
+ * `outline-offset` is what makes the ring visible against `--accent` backgrounds (the buttons):
+ * an outline drawn flush against a filled control is hard to see on the control it is marking.
+ */
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* The skip link. Off-screen until focused -- `display: none` would remove it from the tab order
+ * entirely, which is the one thing it exists to be in. */
+.skip {
+  position: absolute;
+  left: -100vw;
+  top: 0;
+  background: var(--card);
+  color: var(--fg);
+  border: 1px solid var(--control-line);
+  padding: 0.5rem 0.9rem;
+  border-radius: 0 0 8px 0;
+  z-index: 10;
+}
+.skip:focus { left: 0; }
+
+/* ── header and navigation ────────────────────────────────────────────────────────────────────
+ *
+ * The nav is a `<ul>` of `<a>`s: a list, because it is one, and assistive technology announces
+ * "7 items" from the markup rather than from an `aria-` attribute restating it. `aria-current=
+ * "page"` marks the active view -- `main.js` sets it, and `.on`'s underline is the sighted
+ * half of the same signal, so the two can never disagree because there is only one source.
+ */
+header {
+  border-bottom: 1px solid var(--line);
+  padding: 0.85rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.1rem;
+  align-items: baseline;
+}
+
+/* ── the brand block (#597): the mark and the wordmark, in one anchor to `/` ────────────────────
+ *
+ * `header a` below colours every link in the row `--muted`; the brand is the page's own name
+ * and overrides to the ink, as the site's own header brand does (`--ink` on keeltrading.com).
+ * It keeps the transparent `border-bottom` and the `min-height` `header a` gives it, so the
+ * hit area and the baseline it sits on are the nav's.
+ *
+ * The mark is the favicon's geometry inlined (`index.html`'s brand note says why inline), with
+ * its colours re-pointed at the tokens: in light that reproduces `icons/keel.svg` exactly --
+ * `--accent` IS #0c5d52 and `--bg` IS #f8f7f3 there -- and in dark the same shape wears the
+ * mint accent on the slate rather than carrying light-theme literals onto a dark page. `--bg`
+ * for the strokes rather than `--fg`: the strokes are negative space cut out of the square,
+ * and the paper is what they were drawn on. */
+header a.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--fg);
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  margin-right: 0.6rem;
+  text-decoration: none;
+}
+header a.brand:hover { color: var(--accent); }
+header a.brand svg.mark { width: 1.35em; height: 1.35em; flex: none; }
+header a.brand svg.mark rect { fill: var(--accent); }
+header a.brand svg.mark g { stroke: var(--bg); }
+
+/* ── the mode badge and the theme toggle (#597) ────────────────────────────────────────────────
+ *
+ * The header's two answers ABOUT the session -- which deployment, which theme -- sit at the
+ * margin the nav leaves, which is why the RIGHT CLUSTER carries `margin-left: auto` and the
+ * badge and toggle share it (a degraded, hidden badge must not drag the toggle off the right
+ * margin with it). Both are `align-self: center` because the row is baseline-aligned for TEXT
+ * and these two are shapes: a pill and a circle have no meaningful baseline of their own. */
+header .right {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+header .mode {
+  align-self: center;
+  font-weight: 600;
+}
+/* Empty until `main.js` fills it from the boot config read, and hidden while it is: an empty
+ * pill is a stray mark, and an unreadable config should cost the badge rather than guess a
+ * mode. Same pairing as `#build` in the footer, which is also empty until the same read. */
+header .mode:empty { display: none; }
+
+/* ── the deployment card (#755) ───────────────────────────────────────────────────────────────
+ *
+ * The badge is the `<summary>` of a native disclosure, so the identifying `--db`/`--config` pair
+ * -- which `modeBadge` also writes into a `title`, and `title` is hover-only -- is reachable by
+ * tap on a device that has no pointer.
+ *
+ * The whole disclosure hides when the badge is empty, matching `header .mode:empty`: a config
+ * that could not be read is not a deployment called "unknown", and an empty pill with a
+ * disclosure triangle beside it would be worse than nothing. */
+header #deployment:has(> summary:empty) { display: none; }
+
+header #deployment { position: relative; }
+
+/* The default triangle is removed on BOTH spellings -- `::-webkit-details-marker` for older
+ * WebKit, `list-style` for everything current -- because the badge is a pill and a marker glued
+ * to it reads as a chevron on a button, which is the dropdown this is deliberately not. */
+header #deployment > summary { cursor: pointer; list-style: none; }
+header #deployment > summary::-webkit-details-marker { display: none; }
+
+/* Anchored to the badge and OUT of flow: opening it must not reflow the header, which on a narrow
+ * screen would push the nav around under the reader's finger mid-tap. */
+header #deployment > #deployment-card {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.4rem);
+  z-index: 2;
+  min-width: min(22rem, 88vw);
+  background: var(--bg);
+  border: 1px solid var(--control-line);
+  border-radius: 6px;
+  padding: 0.6rem;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  text-align: left;
+}
+
+/* The paths are the point of the card and they are long. Wrapping beats a horizontal scrollbar
+ * inside a popover no wider than a phone. */
+header #deployment > #deployment-card .v {
+  overflow-wrap: anywhere;
+  font-size: 0.85em;
+}
+/* The emphasis table `render.js::MODE_CLASS` places: paper is the quiet one (muted, like any
+ * label), confirm and live carry the accent, because a deployment that can place orders should
+ * sit up in the header. NOT `--good`/`--bad` -- those are `state`'s vocabulary and there is no
+ * judgement here, only emphasis; the payload sends `mode` as a bare string for exactly that
+ * reason. Both tokens are text foregrounds the contrast suite already measures against both
+ * surfaces, and `--accent` as the border of the armed pill clears the boundary minimum on the
+ * strength of that same measurement. */
+header .mode-paper { color: var(--muted); }
+header .mode-confirm,
+header .mode-live { color: var(--accent); border-color: var(--accent); }
+
+/* A COMMAND IN A BLOCK (#707, #708).
+ *
+ * The command itself: selectable, wrapping, and monospaced, so an operator can read and select it.
+ * The research matrix wraps the `keel trials pbo` invocation in it. (The cancel-help modal that
+ * first used it is gone with the Orders view's cancel cell; so is the link-styled button
+ * that modal's three controls shared.) */
+.invocation {
+  margin: 0.75rem 0;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--bg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: all;
+}
+
+/* THE SESSION CHIP (#704): profile · mode · equity state, as one group.
+ *
+ * A group and not three loose items, because the three are one answer: "which deployment is this
+ * browser looking at, and which account drove the numbers on it". `inline-flex` so the badge in
+ * the middle keeps its own pill shape while the two text halves sit level with it.
+ *
+ * Both halves are muted. The mode badge carries the emphasis for all three -- it is the fact that
+ * decides whether orders can be placed -- and giving a profile name the same weight would make
+ * the header compete with itself. */
+header #session-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  align-self: center;
+}
+header .sessionpart {
+  color: var(--muted);
+  font-size: 0.85em;
+  /* A long profile name is an operator's own filename and can be any length. Bounded here so a
+   * `keel-paper-hourly-experiment.db` cannot push the theme toggle off the header. */
+  max-width: 12ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* THE CONSOLE SWITCHER (#814), beside the chip. As quiet as the chip's text halves -- it is a way
+ * to another console, not a fact about this one -- and bounded the same way, since its options
+ * are operators' own filenames. */
+header #console-switcher { align-self: center; }
+header #console-switcher:empty { display: none; }
+header .console-select {
+  background: var(--bg);
+  color: var(--muted);
+  border: 1px solid var(--control-line);
+  border-radius: 4px;
+  font-size: 0.85em;
+  font-family: inherit;
+  padding: 0.1rem 0.3rem;
+  max-width: 20ch;
+  cursor: pointer;
+}
+header .console-select:hover,
+header .console-select:focus-visible {
+  color: var(--fg);
+  border-color: var(--accent);
+}
+/* THE SEPARATORS. Generated rather than written into the markup, because each one belongs to the
+ * part beside it: `display: none` takes a hidden part's pseudo-element with it, so a name that
+ * never arrived cannot leave a lone middot behind. That is the pairing the `:empty` rule below
+ * exists to make -- the first cut of this file described these separators in three comments and
+ * shipped none, and the chip read "keel paper not recorded".
+ *
+ * `aria-hidden` is not available to a pseudo-element, so these are punctuation a screen reader
+ * may or may not announce -- which is why they are middots and not words: an announced "middot"
+ * is noise, an announced "or" would be a claim. */
+header #session-profile:not(:empty)::after { content: "\00B7"; margin-left: 0.4rem; }
+header #session-equity:not(:empty)::before { content: "\00B7"; margin-right: 0.4rem; }
+/* Hidden while empty, the same pairing the badge above uses and for the same reason: a lone
+ * separator beside a name that never arrived is a stray mark. */
+header .sessionpart:empty { display: none; }
+
+/* THE MODE BANNER (#704).
+ *
+ * Full-bleed and calm. It is a statement, not an alert: no `--bad`, no `--warn`, no icon, and
+ * nothing inside it that can be clicked. `MODE_CLASS` supplies the same emphasis the badge uses,
+ * so the banner and the badge cannot disagree about which mode is the quiet one -- paper reads
+ * muted on a muted ground, confirm carries the accent.
+ *
+ * Hidden while empty: an unreadable config costs the banner, because a banner is a claim about
+ * whether real money is involved and there is no safe default for that claim. */
+.modebanner {
+  margin: 0;
+  padding: 0.45rem 1rem;
+  border-bottom: 1px solid var(--line);
+  /* `--card`, not `--surface`. #704 shipped `var(--surface)`, which this stylesheet does not
+     define -- the site's name for the token is `--surface` and keel.css's is `--card`, and an
+     undefined custom property falls back to transparent, so the banner has been painting no
+     background at all. Found while adding the modal below, which reached for the same wrong
+     name. */
+  background: var(--card);
+  font-size: 0.85rem;
+  letter-spacing: 0.01em;
+  text-align: center;
+}
+.modebanner:empty { display: none; }
+.modebanner.mode-paper { color: var(--muted); }
+.modebanner.mode-confirm,
+.modebanner.mode-live { color: var(--accent); }
+
+/* The attestation banner (#793). Unlike `.modebanner` above, this one IS an alert: every row in
+ * it names a rail that is refusing entries or is about to, and the remedy is a command the
+ * browser cannot run for the operator.
+ *
+ * `position: sticky` and not `fixed`: sticky participates in layout, so nothing underneath is
+ * covered and a short page does not end up with a strip floating over its last row. It is what
+ * "above the fold" has to mean on a page an operator scrolls -- the evidence for this feature is
+ * a state that WAS on screen and was scrolled past for three days.
+ *
+ * Hidden while empty, for `.modebanner`'s reason inverted: no alerts is a real answer, and the
+ * envelope distinguishes it from "nothing was read" (`null`) so the client never has to. */
+.attestbanner {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 0 1rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+  font-size: 0.85rem;
+}
+.attestbanner:empty { display: none; }
+/* The left edge carries the tone, not the whole ground: a filled red strip across the top of
+ * every page is the loudest thing in the interface and it would be there for as long as the
+ * attestation is, which is how a warning becomes wallpaper. */
+.attestbanner.warn { border-left: 3px solid var(--warn); }
+.attestbanner.bad { border-left: 3px solid var(--bad); }
+.attestline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.45rem 0;
+}
+.attestline + .attestline { border-top: 1px solid var(--line); }
+.attestline .rail { font-weight: 600; }
+.attestline .what { color: var(--muted); }
+.attestline .left { color: var(--muted); }
+/* The command is selectable text and looks it -- an operator's next move is to copy it. */
+.attestline .remedy {
+  margin-left: auto;
+  padding: 0.1rem 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--bg);
+  font-family: var(--mono, ui-monospace, monospace);
+  user-select: all;
+}
+
+/* The toggle. It deliberately does NOT inherit the filled `button` rule: that one is for an
+ * action that changes something on the server, and a filled teal disc beside the nav would be
+ * the loudest thing in the header. `--control-line` for the border, not `--line`, for the
+ * reason `.field` inputs give: this control's only boundary is its border and WCAG 1.4.11
+ * asks 3:1 of it. The icons are `currentColor` (the markup carries them inline, on the site's
+ * own geometry), so what they are drawn in is whatever ink the theme is using -- legible on
+ * the paper and on the slate with no rule of their own. */
+button.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  align-self: center;
+  border: 1px solid var(--control-line);
+  border-radius: 999px;
+  background: none;
+  color: var(--fg);
+  cursor: pointer;
+}
+button.theme-toggle:hover,
+button.theme-toggle:focus-visible { color: var(--accent); border-color: var(--accent); }
+button.theme-toggle svg { width: 15px; height: 15px; }
+/* The icon that shows is the one for the theme a click would switch TO, and the SAME two
+ * selectors that paint the page decide which one that is -- so the circle cannot disagree with
+ * the page even in the moment between this markup parsing and `main.js` hydrating the click.
+ * Default: light is showing, the moon offers dark. keeltrading.com's header does exactly this. */
+button.theme-toggle .icon-sun { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) button.theme-toggle .icon-sun { display: block; }
+  :root:not([data-theme="light"]) button.theme-toggle .icon-moon { display: none; }
+}
+:root[data-theme="dark"] button.theme-toggle .icon-sun { display: block; }
+:root[data-theme="dark"] button.theme-toggle .icon-moon { display: none; }
+
+header nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.1rem;
+}
+header a {
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0.15rem 0;
+  border-bottom: 2px solid transparent;
+  /* Touch targets. Phones are out of scope (§"The app cannot be served from keeltrading.com"),
+   * touch-capable laptops and tablets running a full OS are not, and a 15px text link with no
+   * padding is a 20px tall target against WCAG 2.5.8's 24px minimum. `inline-block` is what
+   * lets the vertical padding count towards the hit area at all. */
+  display: inline-block;
+  min-height: 24px;
+}
+header a:hover { color: var(--fg); }
+header a[aria-current="page"] { color: var(--fg); border-bottom-color: var(--accent); }
+
+/* ── the navigation transition (#754) ─────────────────────────────────────────────────────────
+ *
+ * `show()` used to set `aria-current` and the tab title before awaiting the read, so for the
+ * length of the fetch the nav said "Balances" over Positions' rows -- a stale figure under a
+ * fresh label. The claim now waits for the DOM (`commitNavigation`), which leaves two states to
+ * draw here, and they must not look alike:
+ *
+ *   [data-pending]           your click was heard; the rows are still the old route's
+ *   [aria-current="page"]    you are here, and what is on screen is this route
+ *
+ * Pending is deliberately WEAKER than current -- dotted rather than solid, and it does not take
+ * the foreground colour. A pending link that looked identical to the current one would restore
+ * exactly the confusion the deferral removes. */
+header a[data-pending] {
+  border-bottom-style: dotted;
+  border-bottom-color: var(--muted);
+}
+
+/* The busy state, which `main.js` raises ONLY on navigation -- never on the 15-second poll or an
+ * SSE repaint, both of which would otherwise flash the page four times a minute on a route
+ * nobody navigated. `index.html` ships `aria-busy="true"` so the first paint is covered too.
+ *
+ * Dimmed rather than emptied. Clearing would be the stronger claim and it costs a layout jump on
+ * every navigation; dimming says "this is not current" while leaving the reader's place. The
+ * figures beneath are still the previous route's and are still legible, which is why the nav no
+ * longer says otherwise -- the two halves of this fix only work together. */
+#content[aria-busy="true"] {
+  opacity: 0.55;
+  /* The rows underneath are stale by definition here. Nothing beneath should be clickable while
+   * it is: acting on a figure that is about to be replaced is the failure mode of a dimmed view
+   * that stays live. */
+  pointer-events: none;
+}
+
+/* An indeterminate bar, because the read has no measurable progress to report -- the server
+ * sends one response, not a stream of them, and a fake percentage would be a claim about
+ * something nothing is counting.
+ *
+ * On `#view` rather than `#content` so it sits above the dimmed rows without inheriting the dim
+ * -- `opacity` creates a stacking context and would take the bar down with the content.
+ *
+ * `:has(> ...)` and NOT a descendant combinator, because the nesting runs the OTHER WAY:
+ * `main#view > div#content`. The first cut of this rule was `#content[aria-busy="true"]
+ * #view::before`, which asks for a `#view` INSIDE `#content` -- true of no document this shell
+ * ever produces, so it matched nothing and the bar never drew. CSS fails silently, and the test
+ * asserting the selector's text passed the whole time;
+ * `test_the_busy_bar_selector_matches_the_shell_it_targets` is what makes that failure loud.
+ *
+ * Reduced motion is handled by the blanket rule further down, which flattens the animation to a
+ * static bar rather than removing the signal. */
+#view:has(> #content[aria-busy="true"])::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: 0 50%;
+  animation: keel-busy 1.1s ease-in-out infinite;
+  z-index: 1;
+}
+
+@keyframes keel-busy {
+  0%   { transform: scaleX(0); }
+  50%  { transform: scaleX(0.7); }
+  100% { transform: scaleX(1); }
+}
+
+/* ── layout ───────────────────────────────────────────────────────────────────────────────────
+ *
+ * `max-width: 62rem` is render.py's measure, kept: it is the line length the existing page was
+ * designed at and there is no reason for the two to differ while both exist.
+ *
+ * RESPONSIVE FROM THE START, not retrofitted. The three mechanisms below are the whole strategy
+ * and there is no fourth:
+ *
+ *   1. `auto-fit` / `minmax` grids reflow with no breakpoint at all. Most of the layout is this.
+ *   2. Two `@media` breakpoints for the things a grid cannot fix -- padding at very narrow
+ *      widths, and the header stacking.
+ *   3. Every wide thing (tables) scrolls INSIDE its own container, never the page.
+ *
+ * Point 3 is the acceptance criterion "layout holds from a narrow window to full width without
+ * horizontal scrolling", and it is the one a grid cannot deliver: a table of eight columns of
+ * `white-space: nowrap` financial figures has a real minimum width, and the choice is between
+ * scrolling the table and scrolling the document. Scrolling the document moves the header and
+ * the nav off-screen, so it is the table that scrolls.
+ */
+main {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 4rem;
+}
+main:focus { outline: none; }
+
+h1 { font-size: 1.4rem; margin: 0 0 0.25rem; }
+h2 { font-size: 1.05rem; margin: 2rem 0 0.6rem; }
+.sub { color: var(--muted); margin: 0 0 1.5rem; font-size: 0.9rem; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.9rem 1.1rem;
+  margin: 0 0 1rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem;
+}
+
+.kv { display: flex; flex-direction: column; gap: 0.15rem; }
+.kv .k {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.kv .v { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+
+/* #539: a label that names a documented term links out to its definition.
+   `--muted`, NOT `--accent`: the label is the quietest text on the card and a link colour there
+   would pull the eye off the figure beside it, which is the thing the operator came to read. The
+   dotted underline is what marks it as a link -- and it is an underline rather than colour alone,
+   because #532's whole finding was that this palette had been separating meanings by hue.
+   `text-decoration-thickness` is set because a dotted border-bottom would sit below the descenders
+   and read as a divider instead. */
+.kv .k .doclink {
+  color: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+.kv .k .doclink:hover,
+.kv .k .doclink:focus-visible { color: var(--fg); text-decoration-style: solid; }
+
+.tablewrap {
+  overflow-x: auto;
+  /* A scrollable region must be reachable by keyboard. `tabindex="0"` on the wrapper (set in
+   * `render.js`) is what does that; this is the pairing that makes the focus ring land on the
+   * region rather than inside it. */
+  max-width: 100%;
+}
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td {
+  text-align: left;
+  padding: 0.42rem 0.7rem 0.42rem 0;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+th {
+  color: var(--muted);
+  font-weight: 550;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+td.num { text-align: right; font-variant-numeric: tabular-nums; padding-right: 1.1rem; }
+
+.pill {
+  display: inline-block;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  border: 1px solid var(--line);
+}
+
+.good { color: var(--good); }
+.warn { color: var(--warn); }
+.bad { color: var(--bad); }
+.muted { color: var(--muted); }
+
+.empty { color: var(--muted); padding: 1.5rem 0; }
+.note { color: var(--muted); font-size: 0.85rem; margin: 0.4rem 0 0; }
+
+/* ── the prose that holds machine strings ─────────────────────────────────────────────────────
+ *
+ * A file path, a dotted call site, a product id: unbreakable runs with no space in them, and by
+ * default they set the MINIMUM width of the block that holds them. Outside a scroller that
+ * minimum becomes the document's, which is how a page whose tables all scroll correctly still
+ * ends up scrolling sideways.
+ *
+ * Found by driving a real browser at 360px, not by reading: `/activity` overflowed by 194px on
+ * the log path in its subheading and `/gates` by 123px on
+ * `keel.commands._common._require_interactive_confirmation` in a `<code>`. Every table on both
+ * pages was already scrolling inside itself; the offending elements were two paragraphs.
+ *
+ * `anywhere` rather than `break-word`, and the difference is exactly this case: only `anywhere`
+ * makes the break count towards `min-content`, so only `anywhere` stops the long word forcing its
+ * ancestors wide in the first place. `break-word` wraps the text and leaves the page broken.
+ */
+.sub,
+.note,
+.kv .v,
+code,
+.paramlist dd,
+.stopped .detail {
+  overflow-wrap: anywhere;
+}
+
+/* ── the engine banner ────────────────────────────────────────────────────────────────────────
+ *
+ * The one region that is `aria-live` (see `index.html`), so it is also the one region styled to
+ * be read at a glance without one. `border-left` carries the judgement as position and weight in
+ * addition to hue, for the same reason #532 added the `▲`/`▼` glyphs: a signal that exists only
+ * as colour is a signal roughly one in twelve men cannot read.
+ */
+.engine {
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--muted);
+  border-radius: 8px;
+  background: var(--card);
+  padding: 0.7rem 1rem;
+  margin: 0 0 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  align-items: baseline;
+}
+.engine.good { border-left-color: var(--good); color: var(--fg); }
+.engine.warn { border-left-color: var(--warn); color: var(--fg); }
+.engine.bad { border-left-color: var(--bad); color: var(--fg); }
+.engine .what { font-weight: 600; }
+.engine .when { color: var(--muted); font-size: 0.85rem; }
+
+/* The "keel isn't running" and "that report could not be built" panels. Deliberately NOT styled
+ * as an empty state: an empty state says "there is nothing here", and the whole point of these
+ * two is that they say WHY there is nothing here and what to do about it. */
+.stopped { max-width: 44rem; }
+.stopped h1 { margin-bottom: 0.5rem; }
+.stopped p { margin: 0 0 0.7rem; }
+.stopped .detail { color: var(--muted); font-size: 0.88rem; }
+
+/* The DCA proposal card's apply command: the one string on that card meant to leave it, for a
+ * terminal. Boxed and selectable like the recovery command below, never a control. */
+.dca-plan .dca-command {
+  display: block;
+  margin: 0.35rem 0 0.6rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--control-line);
+  border-radius: 4px;
+  background: var(--code-bg, rgba(127, 127, 127, 0.12));
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+
+/* How to get in (#634 follow-up): the command that RECOVERS the address, set apart from the
+ * detail prose rather than appended to it. The paragraph beside it runs five sentences, and a
+ * command added as a sixth is a command nobody sees -- which is how two people who knew this
+ * codebase were locked out and recovered by other means. Boxed, monospaced and selectable,
+ * because its whole purpose is to be copied into a terminal. */
+.how-to-get-in { margin: 0 0 1rem; }
+.how-to-get-in code {
+  display: block;
+  margin: 0.35rem 0 0.6rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--control-line);
+  border-radius: 4px;
+  background: var(--code-bg, rgba(127, 127, 127, 0.12));
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.95rem;
+  /* The one string on this page meant to leave it. */
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+
+/* The reconnect field (#634): the one control on a refused page, so it is laid out as a row that
+ * wraps rather than a form, and its border is `--control-line` -- the variable that exists
+ * because WCAG 1.4.11 wants 3:1 on a control boundary and `--line` is decorative only. */
+.reconnect form { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.reconnect label { flex-basis: 100%; color: var(--muted); font-size: 0.88rem; }
+.reconnect input {
+  font: inherit;
+  flex: 1 1 18rem;
+  min-width: 0;
+  padding: 0.35rem 0.6rem;
+  border-radius: 7px;
+  border: 1px solid var(--control-line);
+  background: var(--bg);
+  color: var(--fg);
+  /* WCAG 2.5.8: the same 24px floor the buttons keep. */
+  min-height: 24px;
+}
+.reconnect input:focus-visible { border-color: var(--accent); }
+
+button {
+  font: inherit;
+  font-weight: 550;
+  padding: 0.35rem 0.9rem;
+  border-radius: 7px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--card);
+  cursor: pointer;
+  /* WCAG 2.5.8 again: a 24px minimum target on a control that exists to be pressed. */
+  min-height: 24px;
+}
+button:hover { filter: brightness(1.08); }
+button[disabled] { opacity: 0.6; cursor: default; }
+
+/* ── sortable headers and the scope switch (#537) ─────────────────────────────────────────────
+ *
+ * Both are `<button>`s styled to look like the text they replace, and that direction matters: the
+ * alternative is a click handler on the `<th>` or the `<span>`, which looks identical and is
+ * unreachable by keyboard, invisible to assistive technology, and not activated by Enter. A
+ * button styled down keeps every affordance and loses only the chrome.
+ *
+ * They deliberately do NOT inherit the filled `button` rule above: that one is for an action that
+ * changes something, and neither of these does -- they re-ask the server for the same rows in a
+ * different order or a different window. A row of filled buttons across a table head would also
+ * read as the most important thing on the page, which a sort control is not.
+ */
+button.sortkey,
+button.scopekey {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  min-height: 24px;
+}
+button.sortkey {
+  color: var(--muted);
+  font-weight: 550;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+button.sortkey:hover { color: var(--fg); }
+th[aria-sort="ascending"] button.sortkey,
+th[aria-sort="descending"] button.sortkey { color: var(--fg); }
+button.sortkey .mark { color: var(--accent); }
+
+.scopes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.9rem;
+  align-items: baseline;
+  margin: 0 0 1rem;
+}
+.scopes .k {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+button.scopekey { color: var(--accent); text-decoration: underline; }
+/* The scope that is on. `aria-current` is both the assistive signal and the CSS hook, so what a
+ * reader hears and what a reader sees come from one attribute and cannot drift apart -- the same
+ * pairing `header a[aria-current="page"]` uses for the nav. */
+button.scopekey[aria-current="true"] {
+  color: var(--fg);
+  font-weight: 650;
+  text-decoration: none;
+  border-bottom: 2px solid var(--accent);
+}
+
+/* ── disclosures ──────────────────────────────────────────────────────────────────────────────
+ *
+ * `<details>` for a cycle's events, a rule's promotion gate, an adapter's full declaration and a
+ * rule's parameters. Native, so keyboard operation, the reader's announcement and find-in-page
+ * all come for free -- see `render.js`'s `disclosure` note.
+ *
+ * `cursor: pointer` and nothing else on the summary: no custom marker, because the browser's own
+ * triangle is the affordance every user already recognises and replacing it is how a disclosure
+ * stops looking like one.
+ */
+details {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.6rem 1.1rem;
+  margin: 0 0 0.6rem;
+}
+details > summary {
+  cursor: pointer;
+  font-weight: 550;
+  padding: 0.15rem 0;
+  min-height: 24px;
+}
+details[open] > summary { margin-bottom: 0.7rem; }
+details .card { border: none; padding: 0; margin: 0 0 0.6rem; background: none; }
+
+.paramlist { margin: 0; }
+.paramlist dt {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.paramlist dd { margin: 0 0 0.5rem; overflow-wrap: anywhere; }
+
+/* ── the setup checklist ──────────────────────────────────────────────────────────────────────
+ *
+ * A card per step rather than a table row, which is where this parts company with the rendered
+ * page. A step is a title, a state, a kind, a reason, a command and sometimes a list of inputs --
+ * that is a block of prose, and forcing it into a `<td>` is what makes the rendered page's third
+ * column a paragraph wearing a cell.
+ */
+.step .stephead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.7rem;
+  align-items: baseline;
+  margin-bottom: 0.35rem;
+}
+.action { margin: 0.6rem 0 0; }
+.action .inputs { margin: 0.3rem 0; padding-left: 1.2rem; }
+.action .choices { margin: 0.2rem 0; padding-left: 1.2rem; color: var(--muted); }
+/* The one anchor this page colours: `--link`, not `--accent` -- they are the same teal in
+ * light but split in dark (#6fd0bb beside #57c5af), and a dark tab running this app beside the
+ * site must not show two link teals (#593). */
+a.runlink { color: var(--link); }
+
+pre.joblines {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem;
+  overflow-x: auto;
+  font-size: 0.82rem;
+  margin: 0.5rem 0 0;
+  /* The transcript of a command, wrapped the way a terminal wraps it: long lines scroll inside
+   * this box rather than widening the page, which is the same rule every table here follows. */
+  white-space: pre;
+}
+
+footer {
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.8rem;
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+}
+
+/* ── breakpoints ──────────────────────────────────────────────────────────────────────────────
+ *
+ * Two, and only for what the grids above cannot do by themselves.
+ *
+ * 34rem: below roughly 544px the header's single flex row runs out of room and wraps into a
+ * ragged two-and-a-half lines, so the brand and the nav become explicit rows instead. Page
+ * padding also comes down -- 1.25rem of side padding is 15% of a 360px viewport.
+ *
+ * 22rem: the `minmax(11rem, 1fr)` grid stops fitting even one full column, at which point the
+ * `minmax` floor is what forces the page wider than the viewport. Dropping the floor to `0` at
+ * that width is what keeps the promise that the DOCUMENT never scrolls sideways.
+ */
+@media (max-width: 34rem) {
+  header { flex-direction: column; align-items: stretch; gap: 0.6rem; }
+  header .brand { margin-right: 0; }
+  main { padding: 1.1rem 0.85rem 3rem; }
+  footer { padding: 1rem 0.85rem; }
+}
+
+@media (max-width: 22rem) {
+  .grid { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+}
+
+/* Honour a reader who has asked the operating system for less motion. Written before there was
+ * any animation to honour, so that the first one added inherited the courtesy rather than
+ * depending on its author remembering -- the same reasoning the deleted `needs_database`
+ * wrapper in `server` gave for guarding a whole route set instead of one page. #754's
+ * `keel-busy` is that first animation,
+ * and it arrived already covered, which is what the rule was for.
+ *
+ * Note what this does to it: `animation-duration: 0.01ms` plus `iteration-count: 1` leaves the
+ * busy bar drawn at its final frame -- a static full-width rule -- rather than removing it. The
+ * signal survives; only the movement goes. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── action forms (#540) ──────────────────────────────────────────────────────────────────────
+   The client performs setup actions itself now; the server-rendered page that used to hold these
+   forms is deleted. The rules below are the ones that page carried, moved rather than reinvented.
+
+   `--control-line`, NOT `--line`. WCAG 1.4.11 asks 3:1 for the boundary of a component you can
+   interact with, and `--line` is 1.38:1 against the page -- fine for a decorative divider, which
+   is exempt, and not fine for the only thing marking where an input is. A control whose border is
+   the only cue that it IS a control, drawn at a ratio a divider may use, is the exact failure
+   `test_field_input_border_uses_the_control_line_token_not_line` exists to catch. */
+.action-form { margin: 0.75rem 0 0; }
+.field { display: flex; flex-direction: column; gap: 0.25rem; margin: 0 0 0.75rem; }
+.field label { color: var(--muted); font-size: 0.85rem; }
+.field input,
+.field select {
+  background: var(--card);
+  color: var(--fg);
+  border: 1px solid var(--control-line);
+  border-radius: 4px;
+  padding: 0.4rem 0.5rem;
+  font: inherit;
+  max-width: 32rem;
+}
+.field input:disabled,
+.field select:disabled { opacity: 0.6; }
+button.run {
+  background: var(--accent);
+  color: var(--bg);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  padding: 0.45rem 0.9rem;
+  font: inherit;
+  cursor: pointer;
+}
+button.run:disabled { cursor: progress; opacity: 0.7; }
+/* Empty until an action finishes, and it must occupy no space while empty: this is an
+   `aria-live` region that has to exist in the DOM before the text it announces is put in it, so
+   it is present on every card from the moment the card is drawn. */
+.action-outcome { margin: 0.5rem 0 0; }
+.action-outcome:empty { margin: 0; }
+
+/* ── Pulse: the halt, and the reasons keel did not trade (console PR1) ────────────────────────
+ *
+ * The one filled button that is red. `--bad` is `state`'s vocabulary for "this needs you", and a
+ * control that stops the engine is the one place that vocabulary belongs on a button; `--card`
+ * text on it clears AA in both themes (6.2:1 light, 5.6:1 dark), measured rather than assumed.
+ * The HALTED line is the same colour for the same reason, as text rather than as a control.
+ */
+.halt button.halt { background: var(--bad); border-color: var(--bad); }
+.halted { margin: 0; }
+.halted strong { color: var(--bad); }
+.reasons li { margin: 0.2rem 0; }
+
+/* The "a newer build is ready" offer (#538). Sized like the footer text it sits in rather than
+   like the action buttons: it is an offer an operator may ignore indefinitely, and a page that
+   shouts about an available upgrade while somebody is reading a drawdown has its priorities
+   backwards. `--warn` because it reports a real difference between what is running and what is
+   installed, without claiming anything is broken. */
+button.update {
+  background: none;
+  border: 1px solid var(--control-line);
+  border-radius: 4px;
+  color: var(--warn);
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.15rem 0.5rem;
+  cursor: pointer;
+}
+button.update:hover { color: var(--fg); }
+button.update:disabled { cursor: progress; opacity: 0.7; }

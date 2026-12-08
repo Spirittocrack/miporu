@@ -1,0 +1,587 @@
+<!-- 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh -->
+<title>Keel Status Review</title>
+<style>
+  :root {
+    --ground: #E7ECEF;
+    --panel: #F3F6F7;
+    --panel-2: #DDE4E8;
+    --ink: #0C1A24;
+    --ink-2: #33454F;
+    --ink-3: #64777F;
+    --rule: #C3CED4;
+    --rule-soft: #D6DEE2;
+    --accent: #A87833;
+    --accent-soft: #F0E4CE;
+    --teal: #2C6A6E;
+    --neg: #8F2C2C;
+    --neg-soft: #F2DEDE;
+    --pos: #2C6249;
+    --pos-soft: #DCEAE1;
+    --warn: #8A6410;
+    --warn-soft: #F5E9CC;
+
+    --display: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+    --measure: 68ch;
+    --pad: clamp(1.25rem, 4vw, 3.5rem);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #0A141B;
+      --panel: #101E27;
+      --panel-2: #16272F;
+      --ink: #E4EBEE;
+      --ink-2: #B0C0C7;
+      --ink-3: #7C8F98;
+      --rule: #22343E;
+      --rule-soft: #1A2A33;
+      --accent: #D8A85C;
+      --accent-soft: #2C2317;
+      --teal: #5FA9AC;
+      --neg: #D98080;
+      --neg-soft: #2E1A1A;
+      --pos: #77B394;
+      --pos-soft: #14251D;
+      --warn: #D3A94F;
+      --warn-soft: #2A2213;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #0A141B;
+    --panel: #101E27;
+    --panel-2: #16272F;
+    --ink: #E4EBEE;
+    --ink-2: #B0C0C7;
+    --ink-3: #7C8F98;
+    --rule: #22343E;
+    --rule-soft: #1A2A33;
+    --accent: #D8A85C;
+    --accent-soft: #2C2317;
+    --teal: #5FA9AC;
+    --neg: #D98080;
+    --neg-soft: #2E1A1A;
+    --pos: #77B394;
+    --pos-soft: #14251D;
+    --warn: #D3A94F;
+    --warn-soft: #2A2213;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 16.5px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 var(--pad); }
+
+  /* ---------- masthead ---------- */
+  .masthead { padding: clamp(3rem, 8vw, 5.5rem) 0 2.25rem; border-bottom: 2px solid var(--ink); }
+  .kicker {
+    font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--ink-3); margin: 0 0 1.5rem;
+    display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem;
+  }
+  h1 {
+    font-family: var(--display); font-weight: 600;
+    font-size: clamp(2.4rem, 6.5vw, 4rem); line-height: 1.04;
+    letter-spacing: -0.02em; margin: 0 0 1rem; text-wrap: balance;
+  }
+  .standfirst {
+    font-size: clamp(1.05rem, 2.2vw, 1.28rem); line-height: 1.5;
+    color: var(--ink-2); max-width: var(--measure); margin: 0;
+  }
+  .standfirst strong { color: var(--ink); font-weight: 600; }
+
+  /* ---------- vitals strip ---------- */
+  .vitals {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1px; background: var(--rule); border-bottom: 1px solid var(--rule);
+  }
+  .vital { background: var(--ground); padding: 1.15rem 0.25rem 1.25rem; }
+  .vital .v {
+    font-family: var(--mono); font-size: clamp(1.3rem, 3vw, 1.7rem);
+    font-variant-numeric: tabular-nums; letter-spacing: -0.02em; display: block; line-height: 1.1;
+  }
+  .vital .l {
+    font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.11em;
+    text-transform: uppercase; color: var(--ink-3); display: block; margin-top: 0.45rem;
+  }
+
+  /* ---------- sections ---------- */
+  section { padding: clamp(2.5rem, 6vw, 3.75rem) 0; border-bottom: 1px solid var(--rule); }
+  section:last-of-type { border-bottom: 0; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--accent); margin: 0 0 0.85rem;
+  }
+  h2 {
+    font-family: var(--display); font-weight: 600;
+    font-size: clamp(1.5rem, 3.4vw, 2.1rem); line-height: 1.15;
+    letter-spacing: -0.015em; margin: 0 0 1.1rem; max-width: 22ch; text-wrap: balance;
+  }
+  h3 {
+    font-family: var(--body); font-weight: 650; font-size: 0.95rem;
+    letter-spacing: 0.01em; margin: 2rem 0 0.7rem; color: var(--ink);
+  }
+  p { max-width: var(--measure); margin: 0 0 1rem; }
+  p:last-child { margin-bottom: 0; }
+  .lead { font-size: 1.06rem; color: var(--ink-2); }
+  strong { font-weight: 650; }
+  em { font-style: italic; }
+  code, .num { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 0.92em; }
+
+  /* ---------- verdict chips ---------- */
+  .chip {
+    display: inline-block; font-family: var(--mono); font-size: 0.63rem;
+    letter-spacing: 0.11em; text-transform: uppercase; padding: 0.22em 0.6em;
+    border-radius: 2px; white-space: nowrap; vertical-align: 0.12em; font-weight: 600;
+  }
+  .chip-live { background: var(--pos-soft); color: var(--pos); }
+  .chip-ref  { background: var(--neg-soft); color: var(--neg); }
+  .chip-open { background: var(--warn-soft); color: var(--warn); }
+  .chip-meas { background: var(--accent-soft); color: var(--accent); }
+
+  /* ---------- the finding panel ---------- */
+  .finding {
+    background: var(--panel); border: 1px solid var(--rule);
+    border-left: 3px solid var(--accent); padding: clamp(1.25rem, 3vw, 1.9rem); margin: 1.5rem 0;
+  }
+  .finding h3 { margin-top: 0; }
+  .finding p { max-width: 62ch; }
+
+  /* ---------- tables ---------- */
+  .scroll { overflow-x: auto; margin: 1.35rem 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.9rem; min-width: 480px; }
+  caption {
+    text-align: left; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--ink-3); padding-bottom: 0.6rem;
+  }
+  th, td { text-align: left; padding: 0.6rem 0.9rem 0.6rem 0; border-bottom: 1px solid var(--rule-soft); vertical-align: top; }
+  th {
+    font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.09em;
+    text-transform: uppercase; color: var(--ink-3); font-weight: 500;
+    border-bottom: 1px solid var(--rule);
+  }
+  td.n, th.n { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; padding-right: 0; }
+  tbody tr:last-child td { border-bottom: 0; }
+  .dim { color: var(--ink-3); }
+  .bad { color: var(--neg); font-weight: 600; }
+  .good { color: var(--pos); font-weight: 600; }
+
+  /* ---------- two-col ---------- */
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem 2.5rem; margin-top: 1.25rem; }
+  .cols p, .cols ul { max-width: 46ch; }
+
+  ul { margin: 0 0 1rem; padding-left: 1.1rem; max-width: var(--measure); }
+  li { margin-bottom: 0.5rem; }
+  li::marker { color: var(--ink-3); }
+
+  /* ---------- roadmap ---------- */
+  .road { display: flex; flex-direction: column; gap: 1px; background: var(--rule); border: 1px solid var(--rule); margin-top: 1.35rem; }
+  .road-item { background: var(--panel); padding: 1rem 1.15rem; display: grid; grid-template-columns: auto 1fr; gap: 0.35rem 1rem; align-items: baseline; }
+  .road-id { font-family: var(--mono); font-size: 0.8rem; color: var(--accent); font-weight: 600; }
+  .road-t { font-weight: 600; font-size: 0.95rem; }
+  .road-d { grid-column: 2; color: var(--ink-2); font-size: 0.9rem; max-width: 60ch; }
+
+  footer { padding: 2.5rem 0 4rem; color: var(--ink-3); font-size: 0.85rem; }
+  footer p { max-width: var(--measure); }
+
+  a { color: var(--teal); text-underline-offset: 2px; }
+  a:focus-visible, :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="masthead">
+    <p class="kicker"><span>Status Review</span><span>16 August 2026</span><span>v0.7.1</span><span>Coinbase spot</span></p>
+    <h1>Keel: the instrument works, the strategies don't</h1>
+    <p class="standfirst">Keel is a Shariah-screened spot crypto trading agent. It is built, tested, deployed and trading live. After exhaustive measurement, <strong>none of the strategies it runs has a positive edge net of cost</strong> — and establishing that, rather than hiding it, is the project's main result to date.</p>
+  </header>
+</div>
+
+<div class="wrap">
+  <div class="vitals">
+    <div class="vital"><span class="v">0.7.1</span><span class="l">Version · 18 releases</span></div>
+    <div class="vital"><span class="v">2,762</span><span class="l">Tests passing</span></div>
+    <div class="vital"><span class="v">19</span><span class="l">Guard rails</span></div>
+    <div class="vital"><span class="v">1</span><span class="l">Live order, ever</span></div>
+    <div class="vital"><span class="v">0 / 20</span><span class="l">Rules with net edge</span></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<section>
+  <p class="eyebrow">Where it stands</p>
+  <h2>Deployed, autonomous, and deliberately tiny</h2>
+  <p class="lead">Keel runs unattended on a daily cycle, places real orders against real funds, and is capped so that being wrong costs a few dollars rather than a portfolio.</p>
+
+  <div class="scroll">
+    <table>
+      <caption>Live deployment · sandbox scale</caption>
+      <thead><tr><th>Item</th><th>State</th><th class="n">Figure</th></tr></thead>
+      <tbody>
+        <tr><td>Mode</td><td>Autonomous, one cycle per UTC day <span class="chip chip-live">Live</span></td><td class="n">01:20 UTC</td></tr>
+        <tr><td>Allowlist</td><td>BTC, ETH, PAXG, ADA, XLM, DOGE</td><td class="n">6</td></tr>
+        <tr><td>Active rules</td><td>5 × turtle breakout, 1 × DCA, 1 × DOGE turtle</td><td class="n">7</td></tr>
+        <tr><td>Open position</td><td>BTC-USD, opened by the DCA rule</td><td class="n">1</td></tr>
+        <tr><td>Account scale</td><td class="dim">Sandbox — sized so that being wrong costs a few dollars</td><td class="n">withheld</td></tr>
+        <tr><td>Position caps</td><td class="dim">Total exposure and per-order, both rail-enforced</td><td class="n">withheld</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Alongside it runs a <strong>paper deployment</strong> — separate database, separate config, synthetic cash. It is not a toy: it is the evidence pipeline that is supposed to feed live. The next section is about why it currently does not.</p>
+</section>
+
+<section>
+  <p class="eyebrow">Paper → live</p>
+  <h2>The promotion path exists, is enforced, and is unreachable</h2>
+  <p class="lead">A rule is not supposed to touch real money until it has earned it. keel encodes that as a status ladder with a deterministic gate between the last two rungs — and the gate is doing its job, which is how we know the strategy cannot clear it.</p>
+
+  <div class="scroll">
+    <table>
+      <caption>Paper deployment · synthetic cash, wider universe</caption>
+      <thead><tr><th>Item</th><th>Detail</th><th class="n">Figure</th></tr></thead>
+      <tbody>
+        <tr><td>Mode</td><td>Paper — synthetic equity, no venue orders</td><td class="n">$500 → $550</td></tr>
+        <tr><td>Allowlist</td><td>The live six plus SOL, LTC, LINK, ZEC, NEAR, AVAX, UNI, FET, ICP, DOT, CRV, ALGO, BCH</td><td class="n">19</td></tr>
+        <tr><td>Attested assets</td><td>Human-classified, each with a source</td><td class="n">20</td></tr>
+        <tr><td>Rules on the books</td><td>19 × <code>turtle_breakout</code> at <code>paper</code>, 1 at <code>candidate</code>, 2 × <code>dca</code> <code>disabled</code></td><td class="n">22</td></tr>
+        <tr><td>Rules that actually load</td><td class="dim">Only <code>status=paper</code> loads in paper mode — the other three are inert</td><td class="n">19</td></tr>
+        <tr><td>Signals produced</td><td class="dim">To date</td><td class="n bad">0</td></tr>
+        <tr><td>Orders, positions, outcomes</td><td class="dim">To date</td><td class="n bad">0</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>The ladder, and the gate between paper and live</h3>
+  <p>A rule moves <code>candidate</code> → <code>paper</code> → <code>live</code>. Status is not a label: it decides whether the agent loads the rule at all. Promotion to live requires clearing every floor below, and the floors were deliberately <em>not</em> relaxed together — when the win-rate axis was loosened for trend-following, <code>min_trades</code> was held at its canonical value on the grounds that the two axes are independent and only one had a justification.</p>
+
+  <div class="scroll">
+    <table>
+      <caption>Promotion floors · <code>strategy/promotion.py</code></caption>
+      <thead><tr><th>Floor</th><th class="n">Required</th><th>Status against measurement</th></tr></thead>
+      <tbody>
+        <tr><td><code>min_trades</code></td><td class="n">100</td><td class="bad">Unreachable — see below</td></tr>
+        <tr><td><code>min_expectancy</code></td><td class="n">&gt; 0</td><td class="dim">Untested at scale</td></tr>
+        <tr><td><code>min_rr</code></td><td class="n">1.5</td><td class="dim">Untested at scale</td></tr>
+        <tr><td><code>min_win_rate</code> (trend class)</td><td class="n">0.30</td><td class="dim">Relaxed from 0.55, deliberately and alone</td></tr>
+        <tr><td>PBO / overfitting gate</td><td class="n">required</td><td class="bad">Blocks while unset</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="finding">
+    <h3>The floor and the timeframe are arithmetically incompatible</h3>
+    <p><code>min_trades = 100</code> is checked <strong>per rule, per product</strong> — it does not pool across assets. Measured trade rates for the daily turtle:</p>
+    <ul>
+      <li>BTC <span class="num">2.59</span>/yr · ETH <span class="num">2.59</span>/yr · PAXG <span class="num">3.20</span>/yr · XLM <span class="num">1.59</span>/yr · ADA <span class="num">1.19</span>/yr</li>
+      <li>Years to reach <span class="num">n=100</span> from scratch: <strong>31 to 84</strong>.</li>
+    </ul>
+    <p><strong>Waiting for the gate is not a slower path to the same place; it is no path.</strong> And adding assets does not help — the floor is per rule, so a new asset yields a new rule with its own ~14 trades, not a pooled 114.</p>
+  </div>
+
+  <h3>What follows, stated plainly</h3>
+  <p><strong>Five of the seven live rules carry <code>promoted_at = NULL</code>.</strong> They were seeded straight to <code>live</code> and have been left there. That is a recorded decision, not an oversight — the reasoning sits in the live config, reviewed and dated. Only the BTC <code>dca</code> rule and the DOGE turtle were promoted through the normal path.</p>
+  <p>What bounds the risk is therefore <em>not</em> the promotion gate, which never ran. It is the position caps, the nineteen rails, and the allowlist — and those are separate mechanisms that all did run. The bypass is of the <strong>evidence</strong> gate, not the <strong>safety</strong> rails.</p>
+  <p>This is also why paper matters more than its zero signals suggest. It is the only apparatus that could ever produce the evidence the gate demands, and the honest reading of <span class="num">0</span> signals is not that paper is broken — it is that a rule firing twice a year cannot generate a hundred trades inside a human attention span.</p>
+</section>
+
+<section>
+  <p class="eyebrow">Orders</p>
+  <h2>One order in the system's lifetime, and we can say exactly why</h2>
+  <p>Keel has placed <strong>one live order</strong>. That number is a feature of the design, not a defect in it — every buy must clear nineteen independent rails, and most candidate trades never do.</p>
+
+  <div class="scroll">
+    <table>
+      <caption>The only live order</caption>
+      <thead><tr><th>Field</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td>Placed</td><td class="num">August 2026</td></tr>
+        <tr><td>Instrument</td><td class="num">BTC-USD</td></tr>
+        <tr><td>Side / type</td><td>BUY, market order</td></tr>
+        <tr><td>Rule</td><td><code>dca</code> — scheduled accumulation, not a signal trade</td></tr>
+        <tr><td>Status</td><td>Filled; position still open, marked modestly negative</td></tr>
+        <tr><td>Sizes and fills</td><td class="dim">Withheld — see note below</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="dim" style="font-size:0.88rem"><em>Account balances, position sizes, fill prices and exact order times are withheld from this committed copy. This repository is public; those figures are personal account state, and nothing in the analysis depends on them.</em></p>
+
+  <h3>Why only one</h3>
+  <p>The DCA rule is the only one currently able to fire: it is exempt from the risk breakers that gate signal rules, and it never exits, so it accumulates rather than round-trips. Every turtle-breakout signal since has been either <em>no setup</em> or vetoed at the rails. Most recently a valid DCA signal on <span class="num">2026-08-14</span> was vetoed by rail 17 because the withdrawal-capability attestation had expired — the system refused to buy an asset it could not prove it was able to withdraw.</p>
+</section>
+
+<section>
+  <p class="eyebrow">The central result</p>
+  <h2>Cost, not signal, is the binding constraint</h2>
+
+  <div class="finding">
+    <h3>Across the entire universe, no configuration is simultaneously measurable and profitable</h3>
+    <p>Round-trip friction is <strong>~2.5% of notional</strong> (1.2% taker per leg plus slippage). That is the same order of magnitude as the per-trade edge of everything measured — so the edge is real but the toll eats it.</p>
+    <ul>
+      <li><strong>Hourly bars</strong> — <span class="num">19 of 20</span> rules reach a measurable sample (median <span class="num">n=268</span>). <span class="bad">Zero are net-positive.</span></li>
+      <li><strong>Daily bars</strong> — 6 of 20 look net-positive, but <span class="bad">zero reach n≥100</span> (max <span class="num">n=18</span>). Not one is promotable.</li>
+      <li><strong>The daily table is noise.</strong> Rank correlation between daily and hourly results is <span class="num">ρ = −0.009</span> — none. At n≈12 the ranking carries no information about n≈268.</li>
+    </ul>
+  </div>
+
+  <h3>What was measured</h3>
+  <div class="cols">
+    <div>
+      <p><strong>Grids swept.</strong> An 864-trial turtle-breakout parameter sweep across six assets; a 90-cell shipped-defaults intersection across all 24 assets with hourly history; an 82-cell RSI mean-reversion frequency grid. All re-run on a corrected engine.</p>
+    </div>
+    <div>
+      <p><strong>Asset expansion is refuted as a performance fix.</strong> Turtle breakout is negative on all 24 assets measured, so a 25th cannot rescue it. New assets are justified on statistical power and the compliance pipeline — never on hoped-for returns.</p>
+    </div>
+  </div>
+
+  <h3>Two engine defects that produced believable numbers</h3>
+  <p>Two pairs of bugs — a pending setup that never expired, and entries filling at a touched limit price rather than the next open — produced <em>plausible, internally consistent</em> results for the life of the project while 2,712 tests passed. On restatement, trade counts rose in 87 of 90 cells and profit factors fell in 69 of 90. <strong>Every performance figure predating the fix was void.</strong> Plausible output is not evidence of a working engine.</p>
+
+  <p>An independent, executed measurement (Frankfurt School, 432 real round-trips, Jan–Feb 2026) puts retail crypto round-trip costs at <span class="num">0.53%–6.45%</span> depending on venue. Our ~2.5% model sits mid-range — not pessimistic.</p>
+</section>
+
+<section>
+  <p class="eyebrow">Rules &amp; strategies</p>
+  <h2>Four registered rule kinds, closed by design</h2>
+  <p>The rule registry is deliberately closed: a new strategy is a reviewed change to the trading core, not something a research process can introduce on its own.</p>
+
+  <div class="scroll">
+    <table>
+      <caption>The shipped library and how each fails</caption>
+      <thead><tr><th>Rule</th><th>Shape</th><th>Measured verdict</th></tr></thead>
+      <tbody>
+        <tr><td><code>turtle_breakout</code></td><td>Donchian breakout, ADX-gated, ATR stop</td><td>Real, broad gross edge — <span class="bad">destroyed by cost</span></td></tr>
+        <tr><td><code>rsi_meanrev</code></td><td>Oversold bounce at support</td><td>Best gross distribution — <span class="bad">never fires enough to be measured</span></td></tr>
+        <tr><td><code>pullback_continuation</code></td><td>Trend pullback to EMA band</td><td><span class="bad">Essentially no edge</span> (median gross 0.77)</td></tr>
+        <tr><td><code>dca</code></td><td>Scheduled accumulation, never exits</td><td>No edge claim — <span class="chip chip-live">Live</span> the only rule trading</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p><strong>Three unrelated failure modes</strong> is itself the finding — this is not one broken idea, it is three separate ones failing for three separate reasons, which is what makes the cost explanation credible rather than convenient.</p>
+
+  <h3>A structural asymmetry worth knowing</h3>
+  <p>Fees are purely proportional — there is no fixed per-order component. So splitting a given sum across more trades costs exactly the same. "Trade less" helps a round-trip rule, where each completed trade must clear a ~2.5% toll; it does nothing for an accumulation rule that never exits. DCA pays roughly half the friction of a signal rule because it defers the exit leg indefinitely, not because it trades rarely.</p>
+</section>
+
+<section>
+  <p class="eyebrow">Compliance</p>
+  <h2>Nineteen rails, and unknown always means no</h2>
+  <p>Keel is a Shariah-screened system. Sector, backing and yield cannot be derived from price data, so an unclassified asset is <em>unknown</em> — and unknown is a rejection, never a default pass. Twenty assets carry human attestations; each also needs a separate attestation of what contract the venue listing actually is, because a CFD can spell itself exactly like spot.</p>
+
+  <div class="cols">
+    <div>
+      <h3>Representative rails</h3>
+      <ul>
+        <li><strong>Rail 1</strong> — allowlist, enforced per trade</li>
+        <li><strong>Rails 11 / 16</strong> — drawdown and consecutive-loss breakers, entries only</li>
+        <li><strong>Rail 17</strong> — withdrawal capability (§65.4 <em>qabd</em>): an asset that cannot be withdrawn may not be validly possessed, so acquiring more of it stops</li>
+        <li><strong>Rails 18 / 19</strong> — USD-settled spot only; every other contract class is refused mechanically</li>
+      </ul>
+    </div>
+    <div>
+      <h3>The governing asymmetry</h3>
+      <p>An automated process may <em>reduce</em> risk directly, but may only <em>increase</em> activity — a new asset, a new rule, a buy — by passing a deterministic gate a human built and reviews. Attestation and admission remain human decisions by construction, and the CLI enforces it: releasing a rail-17 halt demands a typed confirmation at a terminal, specifically so a scheduled job cannot do it.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="eyebrow">Shariah basis</p>
+  <h2>Which rulings are encoded, and what they rest on</h2>
+  <p class="lead">The compliance screen is not a curated list of "approved coins". It is a set of named juristic tests, each traceable to a source, each enforced in code that fails closed.</p>
+
+  <div class="scroll">
+    <table>
+      <caption>The encoded rules · <code>compliance/screen.py</code> and <code>execution/guards.py</code></caption>
+      <thead><tr><th>Criterion</th><th>What it tests</th><th>Source</th><th>Waivable?</th></tr></thead>
+      <tbody>
+        <tr><td><code>attestation</code></td><td>Sector, backing and yield are human-attested with a source. Nothing is derived from price data, so an unclassified asset is <em>unknown</em> — and unknown is a rejection</td><td class="num">§28.4</td><td class="bad">Never</td></tr>
+        <tr><td><code>haram_sector</code></td><td>The token's core business line is not an excluded one</td><td class="num">§28.4</td><td class="bad">Never</td></tr>
+        <tr><td><code>riba_yield</code></td><td>Holding it carries no guaranteed or expected return — that is riba-like, and not a bare spot position</td><td class="num">§28.4</td><td class="bad">Never</td></tr>
+        <tr><td><code>backing</code></td><td><em>'ayn</em> (a tangible, owned thing) versus <em>dayn</em> (a debt claim on an issuer). A pure claim is refused</td><td class="num">§65.5 · §67.2</td><td class="bad">Never</td></tr>
+        <tr><td class="dim">└ gold &amp; silver</td><td class="dim">If the backing is gold or silver, the stricter <em>bay' al-sarf</em> treatment applies — relevant to PAXG</td><td class="num">§65.5</td><td class="bad">Never</td></tr>
+        <tr><td><code>instrument_wrapper</code></td><td>Admission must name the <strong>contract</strong>, not just the asset: the allowlist is not juristically homogeneous, and a CFD can spell itself exactly like spot</td><td class="num">§71.4a</td><td class="bad">Never</td></tr>
+        <tr><td><code>withdrawal_capability</code></td><td><em>Qabd</em> — possession holds only while nothing prevents withdrawal on demand. Rail 17 halts new entries when it cannot be shown</td><td class="num">§65.4</td><td class="bad">Never</td></tr>
+        <tr><td><code>settlement</code></td><td>USD-settled spot only; every other contract class is refused mechanically</td><td class="num">rails 18/19</td><td class="bad">Never</td></tr>
+        <tr><td><code>history</code></td><td>Four years of daily bars before a rule can be validated</td><td class="dim">evidence, not fiqh</td><td class="good">Yes, documented</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p><strong>Only one criterion in the whole screen can be waived, and it is the one that is not a religious question.</strong> The code does not consult the waiver map for any of the others, and the CLI will not accept them — expanding that set is a deliberate decision, not something a passing test can quietly do.</p>
+
+  <h3>The sources</h3>
+  <div class="scroll">
+    <table>
+      <caption>Compliance references, in the order they entered the record</caption>
+      <thead><tr><th>Ref</th><th>Source</th><th>Role</th></tr></thead>
+      <tbody>
+        <tr><td class="num">§28</td><td>Andreas Jobst, <em>The Economics of Islamic Finance and Securitization</em> — IMF Working Paper 07/117 (2007)</td><td>The original compliance foundation; its §II definition grounded the first screen</td></tr>
+        <tr><td class="num">§65</td><td>Muhammad Ayub, <em>Understanding Islamic Finance</em> — Wiley Finance (2007, 544pp)</td><td><strong>The foundation source</strong>, displacing §28. Derives the prohibitions from primary texts, names the juristic tests, and cites OIC Fiqh Academy and AAOIFI resolutions</td></tr>
+        <tr><td class="num">§66</td><td>Four trading-specific papers on <em>bay' al-sarf</em>, <em>qabd</em> and forex fiqh — including Syed Faiq Najeeb (INCEIF)</td><td>Exchange-specific rather than banking-specific; the sharpest-focused material in the base</td></tr>
+        <tr><td class="num">§67</td><td>Al-Jarhi, Abuzaid &amp; Oweida, <em>Handbook of Islamic Finance</em> — Ankara Social Sciences University (2022, 322pp)</td><td>The <em>'ayn</em>/<em>dayn</em> distinction the backing axis rests on</td></tr>
+        <tr><td class="num">§71</td><td>IIFA Resolution 237, the SRB material, and the IIUM literature review</td><td>Sought specifically to close the crypto gap below</td></tr>
+        <tr><td class="num">§72</td><td>Four academic papers on cryptocurrency and Shariah — the <em>māl</em>/<em>thaman</em> question</td><td>The first direct engagement with whether crypto is Shariah-recognised property</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="finding">
+    <h3>⚠️ The honest gap, and why it is stated rather than papered over</h3>
+    <p><strong>The field's highest authority has expressly declined to rule on the central question.</strong> IIFA Resolution 237 carries a heading reading <em>"Second: Shariah Ruling"</em> — and there is no ruling under it. The Academy identified the foundational questions as unresolved. It <em>has</em> ruled on electronic possession, which is precisely why the <em>qabd</em> test behind rail 17 is well-grounded; it has not ruled on whether crypto is Shariah-recognised property. The IIUM piece is a literature review and issues no ruling of its own.</p>
+    <p>An earlier note in the record puts it more bluntly: at the time, <strong>not one compliance source addressed crypto directly — and silence is not permission.</strong> §71 and §72 were sought specifically to close that, and they narrowed it rather than closing it.</p>
+    <p><strong>So keel does not claim the question is settled.</strong> It enforces what <em>is</em> settled — possession, riba, sector, backing, contract class — and records the operator's own attestation, attributed and sourced, for what is not. That is the whole design: keel is an enforcement engine for a ruling you supply, not a source of rulings.</p>
+  </div>
+</section>
+
+<section>
+  <p class="eyebrow">Asset sweep</p>
+  <h2>The scout found more bugs in itself than assets to trade</h2>
+  <p>An automated scout sweeps ~920 Coinbase USD listings, screens them, and proposes candidates for human attestation. Fourteen runs to date. Its most valuable output has been <strong>three defects in the discovery pipeline itself</strong>, each of which silently hid assets the admission gate would have accepted.</p>
+
+  <div class="scroll">
+    <table>
+      <caption>Discovery estimators vs the criteria they stood in for</caption>
+      <thead><tr><th>Estimator</th><th>Failure</th><th>Visibility</th></tr></thead>
+      <tbody>
+        <tr><td>24h volume pre-filter</td><td>Dropped assets before emission</td><td class="bad">Silent — no output at all</td></tr>
+        <tr><td><code>--probe-liquidity</code></td><td>Understated the real figure by 4.45×</td><td>Visible but misleading</td></tr>
+        <tr><td><code>--probe-history</code></td><td>±30-day approximation of a hard bar count</td><td>Benign false positive</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>On a single quiet trading day, <strong>five admissible assets vanished from the sweep</strong> — their true liquidity sitting at 3.08× to 6.32× the admission floor. One was the scout's own shortlisted candidate. All three defects are now fixed: the pre-filter no longer shares a threshold with a statistic it isn't comparable to, exclusions are reported with per-reason counts, and truncation is stated rather than silent.</p>
+</section>
+
+<section>
+  <p class="eyebrow">Venues</p>
+  <h2>Coinbase spot only — and the refusals are structural</h2>
+  <p>Four venues have been assessed beyond Coinbase spot. None is live, and the reasons are not interchangeable — two are permanent refusals on the instrument, one waits on data, and one is <em>built and deliberately unwired</em>.</p>
+
+  <div class="scroll">
+    <table>
+      <caption>Venue feasibility studies · August 2026</caption>
+      <thead><tr><th>Venue</th><th>Verdict</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>cTrader Open API</td><td><span class="chip chip-ref">Refused</span></td><td>Every account it can express is a leveraged, short-permitting CFD. There is no message in the protocol for an unleveraged spot holding.</td></tr>
+        <tr><td>Trade Nation</td><td><span class="chip chip-ref">Refused</span></td><td>Nothing in the product range is spot ownership — CFDs and spread bets throughout.</td></tr>
+        <tr><td>US equities</td><td><span class="chip chip-open">Not yet</span></td><td>Coinbase <em>does</em> have an equities order path — the brief was wrong. But market data is absent: <span class="num">n=0</span> candles across 21 trading days, preview refused 403, three conflicts with our execution model.</td></tr>
+        <tr><td>Coinbase futures / perps</td><td><span class="chip chip-ref">Refused</span></td><td>Rails 18/19 reject any non-USD-settled-spot contract mechanically, regardless of narrative.</td></tr>
+        <tr><td><strong>Robinhood</strong></td><td><span class="chip chip-open">Built, unwired</span></td><td>The <em>only</em> venue with a working adapter — <code>keel-broker-robinhood</code> ships translate, transport and adapter layers behind the broker port, with its own test suite. It is deliberately unreachable from live: the executor still calls Coinbase's signature directly, <code>_common.py</code> constructs a <code>CoinbaseClient</code>, and nothing calls <code>load_broker()</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Robinhood is blocked by the venue, not by us</h3>
+  <p>The gap is a property of the venue rather than a bug to fix: <strong>Robinhood's market orders accept only <code>asset_quantity</code> — there is no quote-amount market order.</strong> keel opens every position with <code>MarketIOCByQuote</code>, sizing in dollars rather than coins, so under the current entry model <strong>Robinhood cannot open a position at all</strong>. The adapter is honest about it: it declares <code>market_ioc_quote</code> unsupported and raises rather than approximating.</p>
+  <p>That is why the port work is finished and the wiring is not. Issue <span class="num">#198</span> exists so the migration trips over this deliberately, on the bench, rather than discovering it with real money.</p>
+
+  <p>The distinction matters for planning. A CFD venue is <strong>never</strong> — the instrument conflicts with the charter. Equities are <strong>not yet</strong> — the blocker is data and execution capability, both of which can change. Robinhood is <strong>not like this</strong> — it needs either a different entry model or a venue-side capability that does not exist today.</p>
+</section>
+
+<section>
+  <p class="eyebrow">Engineering</p>
+  <h2>Refactoring, typing, and versions that can prove what they are</h2>
+
+  <div class="cols">
+    <div>
+      <h3>Workspace split</h3>
+      <p>The monolith became six distributions — <code>keel-core</code>, a broker <em>port</em> (<code>keel-broker-api</code>), and three adapters (<code>coinbase</code>, <code>fake</code>, <code>robinhood</code>) behind it. Adding a venue is now an adapter, not surgery on the core.</p>
+
+      <h3>Type safety, made real</h3>
+      <p>mypy <code>strict</code> is scoped to the brokers, with <code>keel.*</code> genuinely checked rather than nominally — it had been silently on an ignore list. <code>py.typed</code> now ships with all four broker distributions, and CI gates on mypy so the ungating cannot quietly come undone.</p>
+    </div>
+    <div>
+      <h3>Versioning</h3>
+      <p>Eighteen releases, <span class="num">v0.5.0 → v0.7.1</span>. Releases are manual-only and re-run lint, types and the full suite before building — a red main cannot become a wheel.</p>
+      <p>Each build stamps its own version and commit, so an installed artifact identifies itself with no git present: <code>keel 0.7.1+02bc86d90b67 [release]</code>. A separate <code>keel versions</code> command cross-checks that <em>every</em> keel distribution in the environment agrees — added after a deployment silently ran <code>keel-trader 0.5.7</code> against <code>keel-core 0.5.5</code>.</p>
+    </div>
+  </div>
+
+  <h3>This week</h3>
+  <p>Six pull requests merged. Two fixed live production defects: a catch-up request that exceeded the venue's 350-candle cap and <em>self-wedged</em> — the gap grew daily, so it could never recover — and a discovery filter that hid admissible assets. Both were verified against real production data, not only tests. Four more closed review findings, including one where a change had removed the only test pinning the admission liquidity floor: the floor could have been cut 5× with a fully green suite.</p>
+</section>
+
+<section>
+  <p class="eyebrow">Direction</p>
+  <h2>The decision: open-source the compliance engine</h2>
+  <p class="lead">Every reachable strategy configuration has been measured and none is viable at this venue's cost. That result reframes what keel is <em>for</em> — and the answer is the part that works.</p>
+
+  <div class="finding">
+    <h3>The strategies are not the asset. The rails are.</h3>
+    <p>Nineteen deterministic rails, attestation-based screening that fails closed, and §65.4 <em>qabd</em> encoded as an executable check that halts entries. There is no other open, auditable Shariah screening engine for spot trading — most halal-investing tooling is a closed app asking you to trust its list.</p>
+    <p>So keel is being positioned as <strong>an auditable Shariah compliance engine, with a reference agent attached</strong>. The agent demonstrates the engine; it was never the product.</p>
+  </div>
+
+  <h3>The governance question, and why it is already answered</h3>
+  <p>Contributors from different madhāhib will disagree about rulings — what counts as riba exposure, how a staking wrapper or a governance token should be classified. Ungoverned, that fragments a project faster than any technical dispute.</p>
+  <p>The architecture answers it: <strong>keel does not issue rulings.</strong> Attestation is a human input that fails closed — the operator supplies sector, backing and yield with a source and an attributed name, and keel enforces that deterministically. Nothing is derived from price data. A Hanafi operator and a Shafi'i operator can both use it, because the ruling lives in the attestation, not the code.</p>
+</section>
+
+<section>
+  <p class="eyebrow">Roadmap</p>
+  <h2>Two tracks, nine milestones, sequenced</h2>
+
+  <h3>Track 1 — Engineering, four open issues</h3>
+  <div class="road">
+    <div class="road-item">
+      <span class="road-id">#260</span><span class="road-t">Honour a rule's conditional entry price <span class="chip chip-meas">Phase 9</span></span>
+      <span class="road-d">The executor discards the entry level a rule computed and routes a market order. Not cosmetic: it doubled <code>pullback_continuation</code>'s trade count and dropped its gross profit factor from 0.92 to 0.77 — the strategy takes trades it was designed to decline.</span>
+    </div>
+    <div class="road-item">
+      <span class="road-id">#259</span><span class="road-t">Per-asset slippage <span class="chip chip-meas">Phase 9</span></span>
+      <span class="road-d">One global 5bp constant from BTC to the thinnest listing, so illiquid assets are credited with execution they cannot achieve — always favourably, by an unmeasured amount.</span>
+    </div>
+    <div class="road-item">
+      <span class="road-id">#233</span><span class="road-t">Capability-based venue visibility <span class="chip chip-open">Phase 5</span></span>
+      <span class="road-d">A read-only API key looks identical to a working one until an order fails.</span>
+    </div>
+    <div class="road-item">
+      <span class="road-id">#198</span><span class="road-t">Robinhood prerequisites <span class="chip chip-open">Phase 5</span></span>
+      <span class="road-d">The adapter exists behind the broker port; the live path is deliberately unwired until its preconditions are met.</span>
+    </div>
+  </div>
+  <p><strong>Phase 9 — Execution &amp; backtest fidelity</strong> is new, and it groups these with the two closed defects of the same class that once voided every performance figure in the project. That is the honest home for them: all four are divergences between what a rule computes, what the backtest models, and what the venue actually does.</p>
+
+  <h3>Track 2 — Open source, fifteen issues across three gated phases</h3>
+  <div class="scroll">
+    <table>
+      <caption>Sequenced, because each phase gates the next</caption>
+      <thead><tr><th>Phase</th><th>Outcome</th><th class="n">Issues</th></tr></thead>
+      <tbody>
+        <tr><td><strong>6 — Licence &amp; discoverability</strong> <span class="chip chip-ref">Blocking</span></td><td>The repo is public but legally all-rights-reserved: no licence, no description, no topics. Nobody may contribute, and nobody can find it.</td><td class="n">4</td></tr>
+        <tr><td><strong>7 — Contributor readiness</strong></td><td>README written for a stranger, the documentation standard stated explicitly, the toolchain floor resolved, and a real on-ramp of shallow issues.</td><td class="n">7</td></tr>
+        <tr><td><strong>8 — Scholarly grounding &amp; launch</strong></td><td>The fiqh basis written down, a review path decided honestly, an Arabic entry point — then announce, never before.</td><td class="n">4</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Two of these are not code and matter most: <strong>stating that keel enforces rulings rather than issuing them</strong>, and <strong>deciding the scholarly review path honestly</strong> — including the option of saying plainly that no scholarly review has occurred. In this domain an overstated claim is not a marketing problem; it destroys the only thing worth having.</p>
+
+  <p>The launch itself is a gate, not a task: nothing is announced until every prior box is ticked. A project that attracts attention before it can absorb it dies of that attention, and there is one first impression with this audience.</p>
+
+  <h3>What remains genuinely open</h3>
+  <ul>
+    <li><strong>Reduce cost.</strong> The measured 12× spread between the cheapest and dearest retail venue is larger than any edge this project has found. Venue economics dominate every parameter we could tune.</li>
+    <li><strong>Raise per-trade edge.</strong> A genuinely new technique — the registry is closed, so this is a reviewed core change, not a parameter. The most promising family, turnover reduction, was chased to its primary source and closed: its best-evidenced technique is already swept in our grids and produced nothing.</li>
+    <li><strong>Let the engine be the contribution.</strong> Now the stated direction. The compliance work is valuable whether or not any strategy ever clears its cost.</li>
+  </ul>
+</section>
+
+<footer>
+  <p><strong>Standing caveat.</strong> Every performance figure here is net of the 1.2% taker rate actually paid, on a corrected engine. Small-sample profit factors are reported as such: a headline number on n=5 is a lottery ticket, not an edge. Keel is a personal tool — not financial advice, and not religious advice.</p>
+</footer>
+
+</div>

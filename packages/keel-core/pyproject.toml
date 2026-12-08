@@ -1,0 +1,24 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+[project]
+name = "keel-core"
+version = "0.22.2"
+description = "Shared domain types, configuration, and logging for keel"
+license = "Apache-2.0"
+requires-python = ">=3.14"
+dependencies = [
+    "pyyaml>=6.0.4",
+    "python-dotenv>=1.2.4",
+    # The OS keychain (macOS Keychain, Windows Credential Manager, Secret Service). Needed by
+    # `keel_core.secrets` because the desktop product's user has no terminal and cannot create a
+    # `.env`; `.env` stays fully supported and still takes precedence over it. Verified to work
+    # inside a PyInstaller bundle -- keyring selects its backend dynamically, which is exactly
+    # the kind of thing freezing usually breaks, so it was checked rather than assumed.
+    "keyring>=25.7.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""

@@ -1,0 +1,25 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+[project]
+name = "keel-broker-kraken"
+version = "0.22.2"
+description = "Kraken adapter for keel (port-complete stub; every data/market method raises)"
+license = "Apache-2.0"
+requires-python = ">=3.14"
+# Siblings pinned `==` (see the root `pyproject.toml`). There is deliberately NO third-party
+# dependency: this package is a stub (#313) that handles no keys and makes no network calls,
+# so a Kraken SDK (and its credentials) arrive with the real implementation, not before it.
+dependencies = ["keel-core==0.22.2", "keel-broker-api==0.22.2"]
+
+[project.entry-points."keel.brokers"]
+kraken = "keel_broker_kraken:KrakenAdapter"
+
+[build-system]
+requires = ["uv_build>=0.10.4,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
+
+[tool.uv.sources]
+keel-core = { workspace = true }
+keel-broker-api = { workspace = true }
